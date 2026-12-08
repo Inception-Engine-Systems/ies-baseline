@@ -1,0 +1,68 @@
+name: "IES Baseline Security Scanner"
+description: "Zero-telemetry offline scanner for AI-era app flaws, MCP tool hygiene, CI supply chain, and PQC readiness."
+author: "Inception Engine Systems"
+
+inputs:
+  path:
+    description: "Repository or directory path to scan"
+    required: false
+    default: "."
+  host:
+    description: "Include local host listener port checks (--host)"
+    required: false
+    default: "false"
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report"
+    required: false
+    default: ""
+  html-file:
+    description: "Optional output path for Dual-Lens HTML report"
+    required: false
+    default: ""
+  json-file:
+    description: "Optional output path for JSON report"
+    required: false
+    default: ""
+  fail-on:
+    description: "Minimum severity to exit non-zero (critical, high, medium, low, none)"
+    required: false
+    default: "none"
+
+outputs:
+  finding-count:
+    description: "Total findings detected"
+    value: ${{ steps.run-scan.outputs.finding-count }}
+  risk-score:
+    description: "Computed 0-100 posture score"
+    value: ${{ steps.run-scan.outputs.risk-score }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      with:
+        python-version: "3.11"
+    - name: Execute ies-baseline scan
+      id: run-scan
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+      run: |
+        ARGS=("scan" "${{ inputs.path }}")
+        if [ "${{ inputs.host }}" = "true" ]; then
+          ARGS+=("--host")
+        fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          ARGS+=("--sarif" "${{ inputs.sarif-file }}")
+        fi
+        if [ -n "${{ inputs.html-file }}" ]; then
+          ARGS+=("--html" "${{ inputs.html-file }}")
+        fi
+        if [ -n "${{ inputs.json-file }}" ]; then
+          ARGS+=("--json" "${{ inputs.json-file }}")
+        fi
+        if [ "${{ inputs.fail-on }}" != "none" ] && [ -n "${{ inputs.fail-on }}" ]; then
+          ARGS+=("--fail-on" "${{ inputs.fail-on }}")
+        fi
+        python3 -m ies_baseline "${ARGS[@]}"
