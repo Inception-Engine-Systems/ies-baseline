@@ -1,9 +1,12 @@
 # ies-baseline
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-IES_Baseline_Security_Scanner-1423b8?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ies-baseline-security-scanner) [![Live Browser Checkup](https://img.shields.io/badge/Browser_Demo-Zero_Login_%7C_0_Egress-1fc27a?style=flat-square)](https://inception-engine-systems.github.io/ies-baseline/) [![License](https://img.shields.io/badge/License-Apache_2.0-0e7c4b?style=flat-square)](LICENSE)
+
 **Zero-telemetry offline security scanner for AI-era applications, agent tooling, host listeners, CI supply chains, and post-quantum readiness.**
 
 Built by **Inception Engine Systems** for founders and engineers who want instant clarity without shipping source code, secrets, or telemetry to a third-party cloud.
 
+- **GitHub Actions Marketplace:** https://github.com/marketplace/actions/ies-baseline-security-scanner
 - **Live Browser Checkup (Zero Login, 100% Client-Side):** https://inception-engine-systems.github.io/ies-baseline/
 - **Zero-Clone Terminal Run (`uvx`):** `uvx --from git+https://github.com/Inception-Engine-Systems/ies-baseline ies-baseline scan . --host`
 
