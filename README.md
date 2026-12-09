@@ -4,6 +4,9 @@
 
 Built by **Inception Engine Systems** for founders and engineers who want instant clarity without shipping source code, secrets, or telemetry to a third-party cloud.
 
+- **Live Browser Checkup (Zero Login, 100% Client-Side):** https://inception-engine-systems.github.io/ies-baseline/
+- **Zero-Clone Terminal Run (`uvx`):** `uvx --from git+https://github.com/Inception-Engine-Systems/ies-baseline ies-baseline scan . --host`
+
 ## Why ies-baseline
 
 Traditional SAST tools miss the five blind spots that dominate modern AI-assisted codebases:
@@ -47,7 +50,7 @@ python3 -m ies_baseline scan ./my-app \
 
 ```yaml
 - name: Run ies-baseline
-  uses: Inception-Engine-Systems/ies-baseline@main
+  uses: Inception-Engine-Systems/ies-baseline@v0.1.0
   with:
     path: "."
     sarif-file: "ies-baseline.sarif"

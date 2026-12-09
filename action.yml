@@ -1,6 +1,9 @@
 name: "IES Baseline Security Scanner"
 description: "Zero-telemetry offline scanner for AI-era app flaws, MCP tool hygiene, CI supply chain, and PQC readiness."
 author: "Inception Engine Systems"
+branding:
+  icon: "shield"
+  color: "blue"
 
 inputs:
   path:
