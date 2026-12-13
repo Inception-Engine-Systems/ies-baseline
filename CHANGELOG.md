@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.0 - 2026-12-13
+
+- **NIST SP 1800 Non-Human Identity Profile (`ies_baseline.profiles.nist_sp1800_agent_id`)**: Added `scan_nist_sp1800_agent_id` profile scanner, CLI subcommand `ies-baseline nist-sp1800-agent-id`, and unit tests (`tests/test_nist_sp1800_profile.py`).
+
 ## v0.1.0 - 2026-12-09
 
 - **5-Pillar Offline Scanner (`ies_baseline`)**: Deterministic, zero-telemetry checks across AI/vibe-coded app routes, `.mcp.json` / agent tool configs, host dev listeners (`--host`), CI workflow supply chain & secrets, and post-quantum / TLS agility.

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+from .profiles import scan_nist_sp1800_agent_id
 from .reporters import render_html, render_json, render_sarif, render_terminal
 from .scanners import SEVERITY_ORDER, scan_target
 
@@ -25,6 +26,19 @@ def build_parser() -> argparse.ArgumentParser:
     scan_p.add_argument("--html", default="", help="Write Dual-Lens HTML report to this path")
     scan_p.add_argument("--json", default="", help="Write JSON report to this path")
     scan_p.add_argument(
+        "--fail-on",
+        choices=["critical", "high", "medium", "low"],
+        default=None,
+        help="Exit with status 2 if findings at or above this severity exist",
+    )
+
+    nhi_p = sub.add_parser(
+        "nist-sp1800-agent-id",
+        help="Audit agent/MCP descriptors against the NIST SP 1800 Non-Human Identity profile",
+    )
+    nhi_p.add_argument("path", help="Target directory or file to scan")
+    nhi_p.add_argument("--json", default="", help="Write JSON report to this path")
+    nhi_p.add_argument(
         "--fail-on",
         choices=["critical", "high", "medium", "low"],
         default=None,
@@ -53,6 +67,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.json:
             Path(args.json).write_text(render_json(report), encoding="utf-8")
 
+        if args.fail_on:
+            threshold = SEVERITY_ORDER[args.fail_on]
+            if any(SEVERITY_ORDER.get(f.severity, 0) >= threshold for f in report.findings):
+                return 2
+        return 0
+
+    if args.command == "nist-sp1800-agent-id":
+        target = Path(args.path)
+        if not target.exists():
+            print(f"Error: target path does not exist: {target}", file=sys.stderr)
+            return 1
+        report = scan_nist_sp1800_agent_id(target)
+        print(render_terminal(report))
+        if args.json:
+            Path(args.json).write_text(render_json(report), encoding="utf-8")
         if args.fail_on:
             threshold = SEVERITY_ORDER[args.fail_on]
             if any(SEVERITY_ORDER.get(f.severity, 0) >= threshold for f in report.findings):
