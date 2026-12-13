@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Offline Cryptographic Agent Identity, Hop-Narrowing Delegation, and SP 1800 Baselines</title>
+  <meta name="description" content="Mapping local MCP config hygiene, non-human cryptographic agent identifiers, policy-model separation, and FIPS 203/204 readiness without cloud telemetry.">
+  <meta name="author" content="Justin Aharoni">
+  <link rel="canonical" href="https://inception-engine-systems.github.io/ies-baseline/article.html">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Offline Cryptographic Agent Identity, Hop-Narrowing Delegation, and SP 1800 Baselines">
+  <meta property="og:description" content="Mapping local MCP config hygiene, non-human cryptographic agent identifiers, policy-model separation, and FIPS 203/204 readiness without cloud telemetry.">
+  <meta property="og:url" content="https://inception-engine-systems.github.io/ies-baseline/article.html">
+  <meta property="og:site_name" content="Inception Engine Systems">
+  <meta property="og:image" content="https://inception-engine-systems.github.io/ies-baseline/hero-architecture.png">
+  <meta property="og:image:width" content="2400">
+  <meta property="og:image:height" content="1350">
+  <meta property="article:author" content="Justin Aharoni">
+  <meta property="article:published_time" content="2026-12-13T14:00:00Z">
+  <meta property="article:tag" content="Cybersecurity">
+  <meta property="article:tag" content="DevOps">
+  <meta property="article:tag" content="Python">
+  <meta property="article:tag" content="Software Engineering">
+  <meta property="article:tag" content="Post Quantum Cryptography">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline Cryptographic Agent Identity, Hop-Narrowing Delegation, and SP 1800 Baselines">
+  <meta name="twitter:description" content="Mapping local MCP config hygiene, non-human cryptographic agent identifiers, policy-model separation, and FIPS 203/204 readiness without cloud telemetry.">
+  <meta name="twitter:image" content="https://inception-engine-systems.github.io/ies-baseline/hero-architecture.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Offline Cryptographic Agent Identity, Hop-Narrowing Delegation, and SP 1800 Baselines",
+  "description": "Mapping local MCP config hygiene, non-human cryptographic agent identifiers, policy-model separation, and FIPS 203/204 readiness without cloud telemetry.",
+  "author": {
+    "@type": "Person",
+    "name": "Justin Aharoni"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Inception Engine Systems"
+  },
+  "datePublished": "2026-12-13",
+  "mainEntityOfPage": "https://inception-engine-systems.github.io/ies-baseline/article.html",
+  "image": "https://inception-engine-systems.github.io/ies-baseline/hero-architecture.png",
+  "codeRepository": "https://github.com/Inception-Engine-Systems/ies-baseline",
+  "license": "https://opensource.org/licenses/Apache-2.0"
+}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F1F3F6;
+      --surface-card: #FBFCFE;
+      --surface-recessed: #E4E8F0;
+      --ink-primary: #121826;
+      --ink-secondary: #475569;
+      --ink-subtle: #64748B;
+      --accent-core: #1423B8;
+      --accent-bright: #1D32DF;
+      --accent-tint: #E3E7FD;
+      --warn-core: #0E7C4B;
+      --warn-tint: #DDF5EA;
+      --hairline: #CBD5E1;
+      --hairline-strong: #94A3B8;
+      --radius-sm: 8px;
+      --radius-md: 13px;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-sans: 'Barlow', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent-core) 8%, transparent), transparent 40%),
+        radial-gradient(circle at 88% 72%, color-mix(in srgb, var(--warn-core) 6%, transparent), transparent 42%);
+      line-height: 1.72;
+    }
+
+    .reading-rail {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      z-index: 60;
+      background: rgba(148, 163, 184, 0.3);
+    }
+
+    .reading-progress {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-core);
+      transform-origin: left center;
+      transition: width 120ms linear;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 13px;
+      padding: 13px 21px;
+      background: color-mix(in srgb, var(--surface-card) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline);
+      min-width: 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-mark {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-core);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .brand-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface-card);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 180ms var(--ease-studio), border-color 180ms var(--ease-studio), background-color 180ms var(--ease-studio);
+    }
+
+    .btn:hover {
+      border-color: var(--accent-core);
+      transform: translateY(-1px);
+    }
+
+    .btn-workbench {
+      background: var(--accent-core);
+      color: #FFFFFF;
+      border-color: var(--accent-core);
+    }
+
+    .btn-workbench:hover {
+      background: var(--accent-bright);
+      border-color: var(--accent-bright);
+    }
+
+    .article-shell {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 34px 21px 89px;
+    }
+
+    article.editorial-broadsheet {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
+      background: var(--surface-card);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 34px 34px 55px;
+      box-shadow: 0 12px 34px rgba(17, 19, 23, 0.05);
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-core);
+      margin-bottom: 13px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-core);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4.2vw, 40px);
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 13px 0;
+      color: var(--ink-primary);
+    }
+
+    .subtitle {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin: 0 0 21px 0;
+      max-width: 65ch;
+    }
+
+    .byline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 21px;
+      padding: 13px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 21px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin: 21px 0 34px;
+    }
+
+    .kpi-cell {
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-recessed);
+      border: 1px solid var(--hairline);
+      min-width: 0;
+    }
+
+    .kpi-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--accent-core);
+      margin-bottom: 4px;
+    }
+
+    .kpi-lbl {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }
+
+    figure {
+      margin: 21px 0 34px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--hairline);
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-sm);
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 700;
+      margin: 34px 0 13px;
+      color: var(--ink-primary);
+    }
+
+    p, ul, ol {
+      font-size: 16px;
+      color: var(--ink-primary);
+      max-width: 65ch;
+      margin: 0 0 16px 0;
+    }
+
+    ul, ol { padding-left: 21px; }
+    li { margin-bottom: 8px; }
+    a { color: var(--accent-core); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-recessed);
+      color: var(--ink-primary);
+    }
+
+    pre {
+      background: #14181F;
+      color: #F3F6FA;
+      padding: 16px 21px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      margin: 21px 0;
+      border: 1px solid var(--hairline-strong);
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    blockquote {
+      margin: 21px 0;
+      padding: 13px 21px;
+      border-left: 3px solid var(--accent-core);
+      background: var(--accent-tint);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--ink-primary);
+      max-width: 65ch;
+    }
+
+    .article-footer {
+      margin-top: 34px;
+      padding-top: 21px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .author-bio {
+      font-style: italic;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 65ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      align-items: center;
+      margin-top: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .site-header { padding: 13px; }
+      .header-nav .btn-secondary { display: none; }
+      .btn-workbench { padding: 0 13px; font-size: 12px; }
+      .article-shell { padding: 21px 13px 55px; }
+      article.editorial-broadsheet { padding: 21px 16px 34px; }
+      .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-rail" aria-hidden="true">
+    <div class="reading-progress" id="readingProgress"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="brand-cluster">
+      <div class="brand-mark" aria-hidden="true">IB</div>
+      <div class="brand-meta">
+        <span class="brand-name">Inception Engine Systems</span>
+        <span class="brand-sub">NIST NCCoE SP 1800 Agent Identity &amp; Baseline Note</span>
+      </div>
+    </div>
+    <nav class="header-nav" aria-label="Article Navigation">
+      <a class="btn btn-secondary" href="https://github.com/Inception-Engine-Systems/ies-baseline">GitHub Repo</a>
+      <a class="btn btn-workbench" data-intent="primary" href="https://inception-engine-systems.github.io/ies-baseline/">Open Workbench</a>
+    </nav>
+  </header>
+
+  <main class="article-shell">
+    <article class="editorial-broadsheet">
+      <div class="eyebrow-row">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>NIST CAISI / NCCOE SP 1800 AGENT IDENTITY · APACHE-2.0 · PYTHON 3.11+ ZERO-EGRESS</span>
+      </div>
+
+      <h1>Offline Cryptographic Agent Identity, Hop-Narrowing Delegation, and SP 1800 Baselines</h1>
+
+      <p class="subtitle">Mapping local MCP config hygiene, non-human cryptographic agent identifiers, policy-model separation, and FIPS 203/204 readiness without cloud telemetry.</p>
+
+      <div class="byline-bar">
+        <span>By Justin Aharoni · Inception Engine Systems</span>
+        <span>WG-2026-06-NIST-NCCOE · 6 min read</span>
+      </div>
+
+      <div class="kpi-strip" role="region" aria-label="Key Architecture Guarantees">
+        <div class="kpi-cell">
+          <span class="kpi-val">0 Egress</span>
+          <span class="kpi-lbl">Air-Gapped Scanning</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val">5 Pillars</span>
+          <span class="kpi-lbl">SARIF 2.1.0 Baseline</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val">FIPS 203/204</span>
+          <span class="kpi-lbl">ML-KEM &amp; ML-DSA Check</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val">Hop-Narrow</span>
+          <span class="kpi-lbl">Subset Attenuation</span>
+        </div>
+      </div>
+
+      <figure>
+        <img src="hero-architecture.svg" alt="Non-Human Agent Identity, Subset Hop Attenuation &amp; PQC Readiness" width="1200" height="675">
+        <figcaption>Figure 1: Non-Human Agent Identity, Subset Hop Attenuation &amp; PQC Readiness (WG-2026-06-NIST-NCCOE).</figcaption>
+      </figure>
+
+      <h2>Why Impersonating a Human Developer Session Breaks Agent Accountability</h2>
+<p>When coding assistants and DevSecOps bots inherit a developer's personal API key, SSH agent, or long-lived OAuth refresh token, every downstream audit log conflates human intent with autonomous execution. If an agent triggers a database migration or publishes a release artifact under the developer's static token, no system boundary can distinguish what the human authorized from what an untrusted prompt triggered.</p>
+<p>Work inside the NIST National Cybersecurity Center of Excellence (NCCoE) AI Agent Identity and Authorization Community of Interest (<a href="https://github.com/usnistgov/nccoe-ai-identity"><code>usnistgov/nccoe-ai-identity</code></a>), the NCCoE SP 1800 DevSecOps SDLC Pilot, and <a href="https://github.com/ossf/ai-ml-security/issues/61"><code>ossf/ai-ml-security#61</code></a> establishes four foundational tenets: distinct non-human cryptographic agent identifiers, hop-narrowing delegation across tool calls, deterministic policy evaluation independent of model outputs, and zero-trust posture verification across local runtimes.</p>
+<p>In <a href="https://github.com/Inception-Engine-Systems/ies-baseline"><code>Inception-Engine-Systems/ies-baseline</code></a>, we paired these identity invariants with a zero-egress Python 3.11+ offline baseline scanner covering AI app flaws, <code>.mcp.json</code> configuration hygiene, local host socket exposure, CI supply chains, and post-quantum cryptography readiness.</p>
+<h2>1. Distinct Agent Identity, Hop Attenuation, and Policy Separation</h2>
+<p>An SP 1800-aligned agent identity profile enforces three machine-checkable invariants completely offline:</p>
+<ul>
+<li><strong>Distinct Non-Human Agent ID</strong>: Every autonomous agent carries its own cryptographic identifier (<code>agent_id</code>) separate from <code>human_initiator</code>, preventing ambient user-session impersonation.</li>
+<li><strong>Strict Subset Hop Attenuation</strong>: Across every delegation hop (<code>hop_0 -&gt; hop_1 -&gt; ...</code>), each delegated scope set must be a strict or non-expanding subset of the parent grant (<code>set(child_scopes) &lt;= set(parent_scopes)</code>), rejecting privilege expansion regardless of what a model proposes.</li>
+<li><strong>Model-Policy Separation</strong>: The policy decision point evaluates caller identity, repository scope, and action class outside the LLM context window before executing any tool call.</li>
+</ul>
+<pre><code class="language-python">from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class AgentHopGrant:
+    human_initiator: str
+    agent_id: str
+    scopes: frozenset[str]
+    hop_index: int
+
+
+def verify_sp1800_delegation_chain(chain: list[AgentHopGrant], required_scope: str) -&gt; tuple[bool, str]:
+    &quot;&quot;&quot;Verify distinct non-human agent identity and monotonic scope narrowing across hops.&quot;&quot;&quot;
+    if not chain:
+        return False, &quot;empty_delegation_chain&quot;
+    for idx, hop in enumerate(chain):
+        if not hop.agent_id.strip() or hop.agent_id == hop.human_initiator:
+            return False, f&quot;non_distinct_agent_identity_at_hop_{idx}&quot;
+        if idx &gt; 0 and not hop.scopes.issubset(chain[idx - 1].scopes):
+            return False, f&quot;scope_escalation_at_hop_{idx}&quot;
+    if required_scope not in chain[-1].scopes:
+        return False, f&quot;missing_required_scope:{required_scope}&quot;
+    return True, &quot;sp1800_delegation_verified&quot;
+</code></pre>
+<h2>2. Offline .mcp.json Hygiene, Wildcard Listeners, and PQC Readiness</h2>
+<p>Agent identity guarantees collapse immediately if the workstation or CI runner running the agent leaves local MCP servers bound to <code>0.0.0.0</code>, invokes unpinned <code>npx -y</code> packages, or embeds static bearer tokens in <code>.mcp.json</code> and <code>claude_desktop_config.json</code>. <a href="https://github.com/Inception-Engine-Systems/ies-baseline/blob/main/ies_baseline/scanners.py"><code>ies_baseline/scanners.py</code></a> audits all five layers with zero outbound network traffic:</p>
+<ul>
+<li><strong><code>IES-MCP-001</code> / <code>002</code> / <code>003</code></strong>: Flags shell binaries (<code>bash</code>/<code>sh</code>), root filesystem scopes (<code>/</code>), <code>0.0.0.0</code> binds, unpinned <code>npx -y</code> servers, and hardcoded bearer tokens.</li>
+<li><strong>Host Exposure (<code>--host</code>)</strong>: Audits active local listeners on sensitive dev/AI ports (<code>9222</code>, <code>9224</code>, <code>11434</code>, <code>6379</code>, <code>5432</code>, <code>2375</code>) bound outside loopback.</li>
+<li><strong>Post-Quantum &amp; TLS Agility (<code>IES-PQC-001..003</code>)</strong>: Identifies legacy RSA-1024/2048 keys, MD5/SHA-1 digests, and non-PQ TLS/SSH configurations so teams can schedule migration toward NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) hybrid algorithms.</li>
+</ul>
+<pre><code class="language-bash"># Run zero-egress scan across repository and local host listeners
+python3 -m ies_baseline scan . --host \
+  --sarif baseline.sarif \
+  --json baseline.json \
+  --html baseline-report.html
+</code></pre>
+<h2>3. Dual-Lens Reporting and Air-Gapped Verification</h2>
+<p>DevSecOps pilots succeed when executive risk owners and platform engineers look at the exact same source of truth without shipping proprietary code to external SaaS scanners. When engineering teams wire autonomous agents into existing FastAPI, Express, or Next.js backends, traditional SAST scanners frequently miss AI-specific failure modes such as unverified webhook handlers (<code>IES-AI-001</code>), hardcoded LLM provider API keys (<code>IES-AI-002</code>), dynamic <code>eval</code>/<code>exec</code> or string-interpolated SQL (<code>IES-AI-003</code>), and wildcard CORS headers (<code>IES-AI-004</code>).</p>
+<p><code>ies-baseline --html</code> bridges that visibility gap by emitting a single standalone offline report containing a plain-language executive risk summary synchronized with exact file, line-number, and SARIF 2.1.0 remediation rules, alongside <code>--fail-on high</code> CI gating for automated pull-request enforcement. Teams can verify every pillar offline on any laptop or air-gapped runner, or explore sample findings interactively inside the zero-login <a href="https://inception-engine-systems.github.io/ies-baseline/">IES Baseline Browser Checkup</a>.</p>
+<h2>Practical Migration Path Toward NIST SP 1800 DevSecOps Agent Hygiene</h2>
+<p>Security architecture guidance succeeds only when engineering teams can enforce it incrementally on real repositories and workstations without disrupting shipping velocity. Adopting the NCCoE SP 1800 AI Agent Identity principles starts with two concrete, zero-cost steps that require no cloud control plane: first, scanning every repository and local <code>.mcp.json</code> configuration offline with <code>ies-baseline</code> to eliminate hardcoded bearer tokens, <code>0.0.0.0</code> local port bindings, unpinned <code>npx -y</code> servers, and legacy cryptographic primitives; second, decoupling autonomous sub-agent tokens from human developer credentials so every delegation hop attests both a distinct <code>agent_id</code> and a monotonically narrowing scope set.</p>
+<p>Mapping identity design tenets onto concrete repository hygiene turns abstract compliance checklists into fast local feedback loops. During a single offline scan, <code>ies-baseline</code> flags unauthenticated mutation routes in FastAPI or Express handlers, evaluates <code>eval</code>/<code>exec</code> and raw SQL string interpolation risks, checks GitHub Actions workflows for unpinned <code>@main</code> dependencies or <code>pull_request_target</code> checkout injections, and verifies active workstation listeners when <code>--host</code> is supplied. Every finding produces both an executive risk summary and an exact file-and-line remediation rule in SARIF 2.1.0.</p>
+<p>Because <code>ies-baseline</code> ships as pure Python 3.11+ standard library code with zero external dependencies and zero network telemetry, organizations operating air-gapped build runners, sovereign engineering networks, or regulated environments can integrate every check directly into local pre-commit hooks and CI workflows. Flagging RSA-1024/2048, MD5, SHA-1, and non-PQ TLS/SSH configurations alongside agent configuration hygiene prepares pipelines early for NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) agility requirements while shutting down immediate credential and socket exposure vectors today.</p>
+<h2>Reproducible Verification Matrix for ies-baseline</h2>
+<p>All invariants described in this note are exercised continuously in automated test suites for <code>Inception-Engine-Systems/ies-baseline</code>. Each test vector asserts deterministic failure behavior on malformed inputs rather than relying on heuristic thresholds, ensuring that Python and JavaScript/Node.js runtimes enforce identical boundary checks across CI pipelines, local developer environments, and browser verification tools.</p>
+<h2>Primary-Source Evidence and Verification</h2>
+<ul>
+<li><strong>NIST &amp; OpenSSF Agent Identity Sources</strong>: <a href="https://github.com/usnistgov/nccoe-ai-identity"><code>usnistgov/nccoe-ai-identity</code></a> (NCCoE SP 1800 AI Agent Identity &amp; Authorization COI) and <a href="https://github.com/ossf/ai-ml-security/issues/61"><code>ossf/ai-ml-security#61</code></a> (delegated authority test vectors).</li>
+<li><strong>Offline Scanner Implementation</strong>: <a href="https://github.com/Inception-Engine-Systems/ies-baseline/blob/main/ies_baseline/scanners.py"><code>Inception-Engine-Systems/ies-baseline</code></a> (<code>ies_baseline/scanners.py</code>, <code>ies_baseline/__main__.py</code>, <code>ies_baseline/reporters.py</code>).</li>
+<li><strong>Canonical Technical Edition</strong>: <a href="https://inception-engine-systems.github.io/ies-baseline/article.html">IES Baseline Article</a>.</li>
+<li><strong>Local Reproducibility Check</strong>: Clone <code>https://github.com/Inception-Engine-Systems/ies-baseline</code> and run <code>python3 -m unittest discover -s tests -v &amp;&amp; python3 -m ies_baseline scan .</code>.</li>
+</ul>
+
+<blockquote>
+<p><strong>Builder's Field Tip:</strong> Bind local MCP servers strictly to loopback interfaces, separate agent cryptographic IDs from human user sessions, and verify scope attenuation at every delegation hop.</p>
+<p><strong>Verification &amp; Community Note:</strong> <em>Prepared alongside NIST NCCoE SP 1800 Agent Identity Design Tenets and DevSecOps SDLC pilot vectors in Inception-Engine-Systems/ies-baseline.</em></p>
+</blockquote>
+
+      <footer class="article-footer">
+        <p class="author-bio">Justin Aharoni is a creative director, technologist, and systems architect working on local-first infrastructure, media workflows, and open-source systems engineering while exploring methods of how synthetic intelligence is shaping our future.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://github.com/Inception-Engine-Systems/ies-baseline">View Source on GitHub</a>
+          <a class="btn" href="https://inception-engine-systems.github.io/ies-baseline/">Open Interactive Workbench</a>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const bar = document.getElementById("readingProgress");
+      if (!bar) return;
+      let ticking = false;
+      function updateProgress() {
+        ticking = false;
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+        bar.style.width = pct.toFixed(2) + "%";
+      }
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateProgress);
+        }
+      }, { passive: true });
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
